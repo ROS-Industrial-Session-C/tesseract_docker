@@ -24,8 +24,7 @@ docker compose build tesseract_ros2_moveit
 Build the playground workspace:
 
 ```sh
-docker compose run --rm tesseract_ros2_moveit \
-  bash -lc 'colcon build --packages-up-to tesseract_ros2_playground'
+docker compose --profile tools run --rm workspace_builder
 ```
 
 ## Run
@@ -65,7 +64,7 @@ docker compose down
 
 - [x] Separate image-build and runtime Compose configuration.
 - [x] Run the client, server, and robot RViz in separate services.
-- [ ] Add a Compose service that builds everything from `workspace/src`.
+- [x] Add a profile-gated workspace builder for `workspace/src`.
 - [ ] Create a custom planning server with a TrajOpt profile.
 - [ ] Publish `tesseract_ros2_playground` on GitHub.
 - [ ] Add a Tesseract environment-monitor playground.

@@ -6,6 +6,27 @@ x-local-build: &local-build
     ROS_DISTRO: jazzy
 
 services:
+  # One-shot development job that builds all packages mounted under workspace/src.
+  workspace_builder:
+    image: tesseract_ros2_moveit:jazzy-0.35
+    build: *local-build
+    profiles:
+      - tools
+    user: ${CURRENT_UID:-1000:1000}
+    environment:
+      HOME: /home/tesseract
+    working_dir: /workspace/tesseract_playground_ws
+    volumes:
+      - ./workspace:/workspace/tesseract_playground_ws
+    command:
+      - bash
+      - -lc
+      - >-
+        source /opt/ros/jazzy/setup.bash &&
+        source /opt/tesseract_qt/install/setup.bash &&
+        source /opt/tesseract_ros2/install/setup.bash &&
+        exec colcon build --base-paths src --symlink-install
+
   tesseract_ros2_moveit:
     build: *local-build
 
