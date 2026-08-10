@@ -1,0 +1,111 @@
+x-common-environment: &common-environment
+  ROS_LOG_DIR: /tmp
+  HOME: /home/tesseract
+  BASH_ENV: /home/tesseract/.bashrc
+
+x-gui-environment: &gui-environment
+  <<: *common-environment
+  DISPLAY: $DISPLAY
+  XAUTHORITY: $XAUTHORITY
+  NVIDIA_DRIVER_CAPABILITIES: all
+
+x-volume-bindings:
+  x11: &volume-x11 /tmp/.X11-unix:/tmp/.X11-unix
+  xauthority: &volume-xauthority ${XAUTHORITY}:${XAUTHORITY}:ro
+  bashrc: &volume-bashrc ./home/.bashrc:/home/tesseract/.bashrc:ro
+  bash-history: &volume-bash-history ./home/.bash_history:/home/tesseract/.bash_history
+  rviz: &volume-rviz ./home/.rviz2:/home/tesseract/.rviz2
+  workspace: &volume-workspace ./workspace:/workspace/tesseract_playground_ws
+  workspace-src: &volume-workspace-src ./workspace/src:/workspace/tesseract_playground_ws/src
+
+x-common-volumes: &common-volumes
+  - *volume-bashrc
+  - *volume-bash-history
+  - *volume-rviz
+  - *volume-workspace
+  - *volume-workspace-src
+
+x-gui-volumes: &gui-volumes
+  - *volume-x11
+  - *volume-xauthority
+  - *volume-bashrc
+  - *volume-bash-history
+  - *volume-rviz
+  - *volume-workspace
+  - *volume-workspace-src
+
+x-runtime-base: &runtime-base
+  network_mode: host
+  working_dir: /workspace/tesseract_playground_ws
+
+x-interactive: &interactive
+  stdin_open: true
+  tty: true
+
+x-local-service: &local-service
+  <<: *runtime-base
+  image: tesseract_ros2_moveit:jazzy-0.35
+  user: ${CURRENT_UID:-1000:1000}
+
+x-local-gui-service: &local-gui-service
+  <<: *local-service
+  environment: *gui-environment
+  volumes: *gui-volumes
+
+x-local-headless-service: &local-headless-service
+  <<: *local-service
+  environment: *common-environment
+  volumes: *common-volumes
+  ipc: host
+
+services:
+  # Upstream Tesseract image for an interactive shell.
+  tesseract_ros2:
+    <<: [*runtime-base, *interactive]
+    image: ghcr.io/tesseract-robotics/tesseract_ros2:jazzy-0.35
+    environment: *gui-environment
+    volumes: *gui-volumes
+    container_name: tesseract_ros2
+    hostname: tesseract_ros2
+    user: ${CURRENT_UID}
+
+  # Locally built image for an interactive shell.
+  tesseract_ros2_moveit:
+    <<: [*local-gui-service, *interactive]
+    container_name: tesseract_ros2_moveit
+    hostname: tesseract_ros2_moveit
+
+  robot_rviz:
+    <<: *local-gui-service
+    container_name: tesseract_robot_rviz
+    hostname: tesseract_robot_rviz
+    ipc: host
+    devices:
+      - /dev/dri:/dev/dri
+    group_add:
+      - "44"   # video
+      - "992"  # render
+    command:
+      - bash
+      - -lc
+      - source /home/tesseract/.bashrc && exec ros2 launch tesseract_ros2_playground robot_rviz.launch.py
+
+  planning_server:
+    <<: *local-headless-service
+    container_name: tesseract_planning_server
+    hostname: tesseract_planning_server
+    command:
+      - bash
+      - -lc
+      - source /home/tesseract/.bashrc && exec ros2 launch tesseract_ros2_playground planning_server.launch.py
+
+  planning_client:
+    <<: *local-headless-service
+    hostname: tesseract_planning_client
+    depends_on:
+      - robot_rviz
+      - planning_server
+    command:
+      - bash
+      - -lc
+      - source /home/tesseract/.bashrc && exec ros2 launch tesseract_ros2_playground planning_client.launch.py

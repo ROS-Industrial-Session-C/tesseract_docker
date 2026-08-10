@@ -1,0 +1,19 @@
+x-local-build: &local-build
+  context: .
+  dockerfile: Dockerfile
+  args:
+    CURRENT_UID: ${CURRENT_UID:-1000:1000}
+    ROS_DISTRO: jazzy
+
+services:
+  tesseract_ros2_moveit:
+    build: *local-build
+
+  robot_rviz:
+    build: *local-build
+
+  planning_server:
+    build: *local-build
+
+  planning_client:
+    build: *local-build

@@ -1,0 +1,10 @@
+# Ignore everything in this workspace.
+*
+
+# Keep this file so the policy is versioned.
+!.gitignore
+
+# Keep an otherwise-empty src directory.
+!src/
+src/*
+!src/.gitkeep
