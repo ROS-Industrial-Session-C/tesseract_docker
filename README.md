@@ -1,50 +1,74 @@
-Helper containers for Tesseract Playground
+# Tesseract Docker infrastructure
 
-Tesseract_ros2
+Docker Compose environment for building and running the Tesseract ROS 2 playground with MoveIt and RViz.
+
+## Setup
+
+Docker, Docker Compose, and a working X11 session are required.
+
 ```sh
-CURRENT_UID="$(id -u):$(id -g)" docker compose up -d robot_rviz planning_server
+export CURRENT_UID="$(id -u):$(id -g)"
+export XAUTHORITY="${XAUTHORITY:-$HOME/.Xauthority}"
 ```
 
-Exec into the container
+`XAUTHORITY` must point to an existing X11 authorization file.
+
+## Build
+
+Build the shared `tesseract_ros2_moveit:jazzy-0.35` image:
+
 ```sh
-docker exec -it tesseract_ros2_moveit bash
+docker compose build tesseract_ros2_moveit
 ```
 
-Build the tesseract playground package
+Build the playground workspace:
+
 ```sh
-colcon build --packages-up-to tesseract_ros2_playground
+docker compose run --rm tesseract_ros2_moveit \
+  bash -lc 'colcon build --packages-up-to tesseract_ros2_playground'
 ```
 
-Inside the container, build the packages in the ROS workspace
+## Run
+
+Start RViz and the planning server:
+
 ```sh
-source /opt/ros/jazzy/setup.bash
-source /workspace/tesseract_playground_ws/install/setup.bash
+docker compose up -d robot_rviz planning_server
 ```
 
-Start the robot visualization and planning server:
+Send a one-shot planning request:
+
 ```sh
-CURRENT_UID="$(id -u):$(id -g)" docker compose up -d robot_rviz planning_server
+docker compose run --rm planning_client
 ```
 
-Trigger a one-shot planning request:
+Open a temporary interactive shell:
+
 ```sh
-CURRENT_UID="$(id -u):$(id -g)" docker compose run --rm planning_client
+docker compose run --rm tesseract_ros2_moveit bash
 ```
 
-Stop the long-running services:
+Stop the services, or remove all project containers:
+
 ```sh
-CURRENT_UID="$(id -u):$(id -g)" docker compose stop robot_rviz planning_server
+docker compose stop robot_rviz planning_server
+docker compose down
 ```
 
-## TODO:
-- [ ] create a build compose service that builds everything from the src
-- [ ] create a custom_planning_server cpp and compose service that adds trajopt profile
-- [ ] add tesseract_ros2_playground repo on github
-- [ ] think of better staged containers
-- [X] client, server and robot rviz in different compose services
-- [ ] playground for tesseract env monitor
-- [ ] think of possibilities to send profiles to the planner from the client
-- [ ] dynamic collisions: add an object to the scene that moves in the scene (starter: two boxes)
-- [ ] add Q&A section to tesseract repo
-- [ ] use `bindf` in the host to mount volumes with other user permissions (avoid adding tesseract )
+## Compose layout
 
+- `compose.yaml` merges the runtime and build models.
+- `compose.build.yaml` defines the shared Dockerfile build.
+- `compose.run.yaml` defines the runtime services and reusable configuration.
+
+## TODO
+
+- [x] Separate image-build and runtime Compose configuration.
+- [x] Run the client, server, and robot RViz in separate services.
+- [ ] Add a Compose service that builds everything from `workspace/src`.
+- [ ] Create a custom planning server with a TrajOpt profile.
+- [ ] Publish `tesseract_ros2_playground` on GitHub.
+- [ ] Add a Tesseract environment-monitor playground.
+- [ ] Support sending planner profiles from the client.
+- [ ] Add dynamic collision objects to the scene.
+- [ ] Add a Q&A section to the Tesseract repository.
