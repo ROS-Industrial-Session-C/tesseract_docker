@@ -66,14 +66,3 @@ docker compose down
 - `compose.build.yaml` defines the shared Dockerfile build.
 - `compose.run.yaml` defines the runtime services and reusable configuration.
 
-## TODO
-
-- [x] Separate image-build and runtime Compose configuration.
-- [x] Run the client, server, and robot RViz in separate services.
-- [x] Add a profile-gated workspace builder for `workspace/src`.
-- [ ] Create a custom planning server with a TrajOpt profile.
-- [X] Publish `tesseract_ros2_planning_playground` on GitHub.
-- [ ] Add a Tesseract environment-monitor playground.
-- [ ] Support sending planner profiles from the client.
-- [ ] Add dynamic collision objects to the scene.
-- [ ] Add a Q&A section to the Tesseract repository.
