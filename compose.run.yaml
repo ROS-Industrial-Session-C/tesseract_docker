@@ -88,7 +88,7 @@ services:
     command:
       - bash
       - -lc
-      - source /home/tesseract/.bashrc && exec ros2 launch tesseract_ros2_playground robot_rviz.launch.py
+      - source /home/tesseract/.bashrc && exec ros2 launch tesseract_ros2_planning_playground robot_rviz.launch.py
 
   planning_server:
     <<: *local-headless-service
@@ -97,7 +97,7 @@ services:
     command:
       - bash
       - -lc
-      - source /home/tesseract/.bashrc && exec ros2 launch tesseract_ros2_playground planning_server.launch.py
+      - source /home/tesseract/.bashrc && exec ros2 launch tesseract_ros2_planning_playground planning_server.launch.py
 
   planning_client:
     <<: *local-headless-service
@@ -108,4 +108,4 @@ services:
     command:
       - bash
       - -lc
-      - source /home/tesseract/.bashrc && exec ros2 launch tesseract_ros2_playground planning_client.launch.py
+      - source /home/tesseract/.bashrc && exec ros2 launch tesseract_ros2_planning_playground planning_client.launch.py

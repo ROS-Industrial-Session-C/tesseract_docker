@@ -66,7 +66,7 @@ docker compose down
 - [x] Run the client, server, and robot RViz in separate services.
 - [x] Add a profile-gated workspace builder for `workspace/src`.
 - [ ] Create a custom planning server with a TrajOpt profile.
-- [ ] Publish `tesseract_ros2_playground` on GitHub.
+- [X] Publish `tesseract_ros2_planning_playground` on GitHub.
 - [ ] Add a Tesseract environment-monitor playground.
 - [ ] Support sending planner profiles from the client.
 - [ ] Add dynamic collision objects to the scene.
