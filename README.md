@@ -13,6 +13,12 @@ export XAUTHORITY="${XAUTHORITY:-$HOME/.Xauthority}"
 
 `XAUTHORITY` must point to an existing X11 authorization file.
 
+Import the workspace repositories:
+
+```sh
+vcs import workspace/src < example_UR.repos
+```
+
 ## Build
 
 Build the shared `tesseract_ros2_moveit:jazzy-0.35` image:

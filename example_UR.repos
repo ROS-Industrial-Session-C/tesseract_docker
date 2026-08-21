@@ -1,0 +1,19 @@
+repositories:
+  tesseract_planning_interfaces:
+    type: git
+    url: git@github.com:ISW-IPA-Collaboration/tesseract_planning_interfaces.git
+  tesseract_ros2_planning_playground:
+    type: git
+    url: git@github.com:ISW-IPA-Collaboration/tesseract_ros2_planning_playground.git
+  descriptions/example_table_description:
+    type: git
+    url: git@github.com:ISW-IPA-Collaboration/example_table_description.git
+    version: main
+  descriptions/schunk_gripper_description:
+    type: git
+    url: git@github.com:ISW-IPA-Collaboration/schunk_gripper_description.git
+    version: main
+  descriptions/simple_ur_cell:
+    type: git
+    url: git@github.com:ISW-IPA-Collaboration/simple_ur_cell.git
+    version: main
