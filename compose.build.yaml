@@ -36,5 +36,8 @@ services:
   planning_server:
     build: *local-build
 
+  revised_planning_server:
+    build: *local-build
+
   planning_client:
     build: *local-build

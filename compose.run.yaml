@@ -99,6 +99,15 @@ services:
       - -lc
       - source /home/tesseract/.bashrc && exec ros2 launch tesseract_ros2_planning_playground planning_server.launch.py publish_environment:=true send_request:=false
 
+  revised_planning_server:
+    <<: *local-headless-service
+    container_name: tesseract_revised_planning_server
+    hostname: tesseract_revised_planning_server
+    command:
+      - bash
+      - -lc
+      - source /home/tesseract/.bashrc && exec ros2 launch revised_planning_server planning_server.launch.py publish_environment:=true send_request:=false
+
   planning_client:
     <<: *local-headless-service
     hostname: tesseract_planning_client
