@@ -118,3 +118,14 @@ services:
       - bash
       - -lc
       - source /home/tesseract/.bashrc && exec ros2 launch tesseract_ros2_planning_playground planning_client.launch.py
+
+  revised_planning_client:
+    <<: *local-headless-service
+    hostname: tesseract_revised_planning_client
+    depends_on:
+      - robot_rviz
+      - revised_planning_server
+    command:
+      - bash
+      - -lc
+      - source /home/tesseract/.bashrc && exec ros2 launch tesseract_ros2_planning_playground revised_planning_client.launch.py

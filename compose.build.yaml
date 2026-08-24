@@ -26,6 +26,14 @@ services:
         source /opt/tesseract_qt/install/setup.bash &&
         source /opt/tesseract_ros2/install/setup.bash &&
         exec colcon build --base-paths src --symlink-install
+        --allow-overriding tesseract_rosutils
+        --packages-ignore
+        tesseract_monitoring
+        tesseract_msgs
+        tesseract_planning_server
+        tesseract_qt_ros
+        tesseract_ros_examples
+        tesseract_rviz
 
   tesseract_ros2_moveit:
     build: *local-build

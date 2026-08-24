@@ -41,10 +41,19 @@ Start RViz and the planning server:
 docker compose up -d robot_rviz planning_server
 ```
 
+```sh
+docker compose up -d robot_rviz revised_planning_server
+```
+
 Send a one-shot planning request:
+`--no-deps` to not start the upstream planning_server
 
 ```sh
-docker compose run --rm planning_client
+docker compose run --rm --no-deps planning_client
+```
+
+```sh
+docker compose run --rm --no-deps revised_planning_client
 ```
 
 Open a temporary interactive shell:
