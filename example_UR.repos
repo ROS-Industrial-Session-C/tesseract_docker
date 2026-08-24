@@ -5,6 +5,18 @@ repositories:
   tesseract_ros2_planning_playground:
     type: git
     url: git@github.com:ISW-IPA-Collaboration/tesseract_ros2_planning_playground.git
+  planning_playground/revised_planning_client_py:
+    type: git
+    url: git@github.com:ISW-IPA-Collaboration/revised_planning_client_py.git
+    version: main
+  planning_playground/revised_planning_client_cpp:
+    type: git
+    url: git@github.com:ISW-IPA-Collaboration/revised_planning_client_cpp.git
+    version: main
+  planning_playground/revised_planning_server:
+    type: git
+    url: git@github.com:ISW-IPA-Collaboration/revised_planning_server.git
+    version: yasmine_drafts
   descriptions/example_table_description:
     type: git
     url: git@github.com:ISW-IPA-Collaboration/example_table_description.git

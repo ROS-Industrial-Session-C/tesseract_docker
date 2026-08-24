@@ -52,8 +52,14 @@ Send a one-shot planning request:
 docker compose run --rm --no-deps planning_client
 ```
 
+C++ revised planning client:
 ```sh
-docker compose run --rm --no-deps revised_planning_client
+docker compose run --rm --no-deps revised_planning_client_cpp
+```
+
+Python revised planning client:
+```sh
+docker compose run --rm --no-deps revised_planning_client_py
 ```
 
 Open a temporary interactive shell:
