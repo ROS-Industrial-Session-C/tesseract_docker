@@ -45,6 +45,16 @@ docker compose up -d robot_rviz planning_server
 docker compose up -d robot_rviz revised_planning_server
 ```
 
+Start the trajectory conversion service:
+
+```sh
+docker compose up -d trajectory_conversion_service
+```
+
+The Python revised planning client depends on this service. The client command
+below uses `--no-deps`, so start the conversion service separately before running
+the client.
+
 Send a one-shot planning request:
 `--no-deps` to not start the upstream planning_server
 
@@ -72,7 +82,7 @@ docker compose run --rm tesseract_ros2_moveit bash
 Stop the services, or remove all project containers:
 
 ```sh
-docker compose stop robot_rviz planning_server
+docker compose stop robot_rviz planning_server trajectory_conversion_service
 docker compose down
 ```
 
