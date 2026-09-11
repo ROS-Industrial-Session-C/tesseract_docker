@@ -57,7 +57,8 @@ C++ revised planning client:
 docker compose run --rm --no-deps revised_planning_client_cpp
 ```
 
-Python revised planning client:
+Python revised planning client (`trajectory_output` selects `legacy` or
+`tesseract` Workbench messages):
 ```sh
 docker compose run --rm --no-deps revised_planning_client_py
 ```
@@ -80,4 +81,3 @@ docker compose down
 - `compose.yaml` merges the runtime and build models.
 - `compose.build.yaml` defines the shared Dockerfile build.
 - `compose.run.yaml` defines the runtime services and reusable configuration.
-

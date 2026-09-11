@@ -108,6 +108,15 @@ services:
       - -lc
       - source /home/tesseract/.bashrc && exec ros2 launch revised_planning_server planning_server.launch.py publish_environment:=true send_request:=false
 
+  trajectory_conversion_service:
+    <<: *local-headless-service
+    container_name: tesseract_trajectory_conversion_service
+    hostname: tesseract_trajectory_conversion_service
+    command:
+      - bash
+      - -lc
+      - source /home/tesseract/.bashrc && exec ros2 run tesseract_planning_conversions instruction_conversion_service
+
   planning_client:
     <<: *local-headless-service
     hostname: tesseract_planning_client
@@ -136,6 +145,7 @@ services:
     depends_on:
       - robot_rviz
       - revised_planning_server
+      - trajectory_conversion_service
     command:
       - bash
       - -lc
