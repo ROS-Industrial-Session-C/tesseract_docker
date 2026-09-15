@@ -17,6 +17,10 @@ repositories:
     type: git
     url: git@github.com:ISW-IPA-Collaboration/revised_planning_server.git
     version: yasmine_drafts
+  comparison_tesseract_moveit/comparison_tesseract_moveit_ompl:
+    type: git
+    url: git@github.com:ISW-IPA-Collaboration/comparison_tesseract_moveit_ompl.git
+    version: main
   descriptions/example_table_description:
     type: git
     url: git@github.com:ISW-IPA-Collaboration/example_table_description.git

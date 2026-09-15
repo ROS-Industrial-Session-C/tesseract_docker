@@ -1,5 +1,7 @@
 x-common-environment: &common-environment
   ROS_LOG_DIR: /tmp
+  RMW_IMPLEMENTATION: "${RMW_IMPLEMENTATION:-rmw_fastrtps_cpp}"
+  ROS_DOMAIN_ID: "${ROS_DOMAIN_ID:-0}"
   HOME: /home/tesseract
   BASH_ENV: /home/tesseract/.bashrc
 

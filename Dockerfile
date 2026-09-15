@@ -13,6 +13,7 @@ RUN apt-get update \
         ros-${ROS_DISTRO}-joint-state-publisher-gui \
         ros-${ROS_DISTRO}-moveit \
         ros-${ROS_DISTRO}-moveit-setup-assistant \
+        ros-${ROS_DISTRO}-rmw-cyclonedds-cpp \
         ros-${ROS_DISTRO}-robot-state-publisher \
         ros-${ROS_DISTRO}-ros2-control \
         ros-${ROS_DISTRO}-ros2-controllers \
