@@ -90,6 +90,21 @@ services:
     command:
       - bash
       - -lc
+      - source /home/tesseract/.bashrc && exec ros2 launch revised_planning_server robot_rviz.launch.py
+
+  legacy_robot_rviz:
+    <<: *local-gui-service
+    container_name: tesseract_legacy_robot_rviz
+    hostname: tesseract_legacy_robot_rviz
+    ipc: host
+    devices:
+      - /dev/dri:/dev/dri
+    group_add:
+      - "44"   # video
+      - "992"  # render
+    command:
+      - bash
+      - -lc
       - source /home/tesseract/.bashrc && exec ros2 launch tesseract_ros2_planning_playground robot_rviz.launch.py
 
   planning_server:
@@ -108,7 +123,7 @@ services:
     command:
       - bash
       - -lc
-      - source /home/tesseract/.bashrc && exec ros2 launch revised_planning_server planning_server.launch.py publish_environment:=true send_request:=false
+      - source /home/tesseract/.bashrc && exec ros2 launch revised_planning_server planning_server.launch.py publish_environment:=true
 
   trajectory_conversion_service:
     <<: *local-headless-service
@@ -123,7 +138,7 @@ services:
     <<: *local-headless-service
     hostname: tesseract_planning_client
     depends_on:
-      - robot_rviz
+      - legacy_robot_rviz
       - planning_server
     command:
       - bash
