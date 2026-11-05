@@ -62,6 +62,16 @@ Send a one-shot planning request:
 docker compose run --rm --no-deps planning_client
 ```
 
+Start the trajectory executor and keep it running. It stores the latest planned trajectory and
+sends it to a `follow_joint_trajectory` action when called. The action is the
+`controller_action` parameter (default
+`/scaled_joint_trajectory_controller/follow_joint_trajectory`); change it with
+`--ros-args -p controller_action:=<action>` in the service command in `compose.run.yaml`.
+
+```sh
+docker compose up -d trajectory_executor
+```
+
 C++ revised planning client:
 ```sh
 docker compose run --rm --no-deps revised_planning_client_cpp
@@ -82,9 +92,26 @@ docker compose run --rm tesseract_ros2_moveit bash
 Stop the services, or remove all project containers:
 
 ```sh
-docker compose stop robot_rviz planning_server trajectory_conversion_service
+docker compose stop robot_rviz planning_server trajectory_conversion_service trajectory_executor
 docker compose down
 ```
+
+## Real robot
+
+To execute trajectories on the real robot, keep `revised_planning_server_real` running
+(I was running the UR driver on the host). It replaces `revised_planning_server`, so stop that one
+first; they use the same node names.
+
+```sh
+docker compose stop revised_planning_server
+docker compose up -d revised_planning_server_real
+```
+
+It runs with `start_control:=false` (no fake `ros2_control`; the real driver provides the
+controllers) and `joint_state_topic:=/joint_states` (the server's environment follows the
+driver's joint states, so RViz shows the real arm).
+[Update `revised_planning_server` to my branch version that has the `joint_state_topic` argument and
+rebuild the workspace, otherwise the server ignores it and keeps showing the initial pose.]
 
 ## Compose layout
 

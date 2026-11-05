@@ -132,7 +132,7 @@ services:
     command:
       - bash
       - -lc
-      - source /home/tesseract/.bashrc && exec ros2 launch revised_planning_server planning_server.launch.py publish_environment:=true start_control:=false
+      - source /home/tesseract/.bashrc && exec ros2 launch revised_planning_server planning_server.launch.py publish_environment:=true start_control:=false joint_state_topic:=/joint_states
 
   trajectory_conversion_service:
     <<: *local-headless-service
@@ -142,6 +142,17 @@ services:
       - bash
       - -lc
       - source /home/tesseract/.bashrc && exec ros2 run tesseract_planning_conversions instruction_conversion_service
+
+  # Holds the last planned trajectory; run it with
+  # ros2 service call /trajectory_executor/execute std_srvs/srv/Trigger
+  trajectory_executor:
+    <<: *local-headless-service
+    container_name: tesseract_trajectory_executor
+    hostname: tesseract_trajectory_executor
+    command:
+      - bash
+      - -lc
+      - source /home/tesseract/.bashrc && exec ros2 run revised_planning_client_py trajectory_executor
 
   planning_client:
     <<: *local-headless-service
