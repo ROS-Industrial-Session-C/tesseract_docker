@@ -145,6 +145,8 @@ services:
 
   # Holds the last planned trajectory; run it with
   # ros2 service call /trajectory_executor/execute std_srvs/srv/Trigger
+  # The robot (joints, controller action) is robots/$ROBOT.yaml of revised_planning_client_py:
+  # ROBOT=dual_fr3_left docker compose up -d trajectory_executor (default ur5e).
   trajectory_executor:
     <<: *local-headless-service
     container_name: tesseract_trajectory_executor
@@ -152,7 +154,7 @@ services:
     command:
       - bash
       - -lc
-      - source /home/tesseract/.bashrc && exec ros2 run revised_planning_client_py trajectory_executor
+      - source /home/tesseract/.bashrc && exec ros2 launch revised_planning_client_py trajectory_executor.launch.py robot:=${ROBOT:-ur5e}
 
   planning_client:
     <<: *local-headless-service
@@ -187,3 +189,15 @@ services:
       - bash
       - -lc
       - source /home/tesseract/.bashrc && exec ros2 launch revised_planning_client_py revised_planning_client.launch.py
+
+  # Idle shell host for testing the clients by hand; it starts nothing and has no depends_on, so it
+  # never pulls in the old tesseract_* servers. Start it and enter it with
+  #   docker compose up -d revised_planning_client_shell
+  #   docker exec -it tesseract_revised_planning_client_shell bash
+  # It opens in /workspace/tesseract_playground_ws (the workspace, working_dir) with
+  # install/setup.bash sourced (home/.bashrc, also for non-login shells via BASH_ENV).
+  revised_planning_client_shell:
+    <<: *local-headless-service
+    container_name: tesseract_revised_planning_client_shell
+    hostname: tesseract_revised_planning_client_shell
+    command: ["sleep", "infinity"]
