@@ -147,14 +147,25 @@ services:
   # ros2 service call /trajectory_executor/execute std_srvs/srv/Trigger
   # The robot (joints, controller action) is robots/$ROBOT.yaml of revised_planning_client_py:
   # ROBOT=dual_fr3_left docker compose up -d trajectory_executor (default ur5e).
+  # It runs the planning_web image, which adds ur_dashboard_msgs for the UR status checks.
+  # It moves the robot only when started with ALLOW_EXECUTION=1:
+  #   ALLOW_EXECUTION=1 docker compose -f compose.run.yaml up -d --no-deps trajectory_executor
   trajectory_executor:
     <<: *local-headless-service
+    image: tesseract_planning_web:jazzy-0.35
+    build:
+      context: .
+      dockerfile: planning_web.Dockerfile
     container_name: tesseract_trajectory_executor
     hostname: tesseract_trajectory_executor
+    # On stop the executor cancels its motion first. ros2 launch as the first process of a container
+    # does not act on SIGTERM; on SIGINT it passes the interrupt on.
+    stop_signal: SIGINT
+    stop_grace_period: 15s
     command:
       - bash
       - -lc
-      - source /home/tesseract/.bashrc && exec ros2 launch revised_planning_client_py trajectory_executor.launch.py robot:=${ROBOT:-ur5e}
+      - source /home/tesseract/.bashrc && exec ros2 launch revised_planning_client_py trajectory_executor.launch.py robot:=${ROBOT:-ur5e} allow_execution:=${ALLOW_EXECUTION:-false}
 
   planning_client:
     <<: *local-headless-service

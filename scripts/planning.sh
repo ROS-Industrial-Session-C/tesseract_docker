@@ -10,6 +10,8 @@
 #   READY=0         leave the mock straight up after start (planners often fail from there)
 #   WEB_PORT        planning_web port, default 8080
 #   PROGRAM         program the desktop planning_ui loads at start
+#   ALLOW_EXECUTION 1: the trajectory executor may move the robot (default: it may not)
+#   ROBOT           robots/<ROBOT>.yaml of the trajectory executor, default ur5e
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
@@ -35,11 +37,14 @@ usage() {
 usage: $(basename "$0") <command>
 
   start         clean start: remove all of these containers, then start the mock robot, planning
-                server, trajectory conversion, kinematics service and planning_web
+                server, trajectory conversion, kinematics service, planning_web and the
+                trajectory executor
   ready         move the MOCK robot to a bent pose, a good start for planning (start does this)
-  web           start or restart only planning_web (http://localhost:${WEB_PORT:-8080})
+  web           start or restart only planning_web (http://localhost:${WEB_PORT:-8080}), and start
+                the trajectory executor when it is not running
   ui            start or restart the desktop planning_ui, with its RViz
-  executor      start or restart the trajectory executor (not needed for planning)
+  executor      start or restart the trajectory executor. It moves the robot only if started with
+                ALLOW_EXECUTION=1
   stop web|ui|executor
   status        what is running
   logs <name>   follow: mock server conversion kinematics rviz web ui executor
@@ -127,6 +132,8 @@ web() {
   warn_if_backend_down
   run up -d --no-deps --force-recreate planning_web
   echo "planning_web: http://localhost:${WEB_PORT:-8080} (about 15 s until the 3D scene is drawn)"
+  # A running executor is left as it is: a motion may be going on.
+  if ! running tesseract_trajectory_executor; then executor; fi
 }
 
 ui() {
@@ -141,7 +148,10 @@ ui() {
 
 executor() {
   run up -d --no-deps --force-recreate trajectory_executor
-  echo "The executor keeps the latest plan. It moves the robot only when execute is called."
+  case "${ALLOW_EXECUTION:-}" in
+    1 | true | yes) echo "Trajectory executor: EXECUTION ENABLED. It moves the robot when asked." ;;
+    *) echo "Trajectory executor: execution disabled. To enable: ALLOW_EXECUTION=1 $(basename "$0") executor" ;;
+  esac
 }
 
 stop() {

@@ -9,4 +9,8 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/* \
     && pip install --no-cache-dir --break-system-packages \
         viser==1.1.1 trimesh==5.2.2 pycollada==0.9.3
+# For the trajectory executor, which runs this image: the status messages of a UR.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ros-jazzy-ur-dashboard-msgs \
+    && rm -rf /var/lib/apt/lists/*
 USER tesseract
