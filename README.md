@@ -2,6 +2,13 @@
 
 Docker Compose environment for building and running the Tesseract ROS 2 playground with MoveIt and RViz.
 
+## Planning UI (web)
+
+`scripts/planning.sh start` starts the mock robot, the planning server and the web UI on
+<http://localhost:8080>. For setup and use, read
+[the UI guide](https://github.com/ISW-IPA-Collaboration/revised_planning_client_py/blob/feature/ui-web-prototype/docs/README.md)
+(in an imported workspace: `workspace/src/planning_playground/revised_planning_client_py/docs/README.md`).
+
 ## Setup
 
 Docker, Docker Compose, and a working X11 session are required.
@@ -63,14 +70,14 @@ docker compose run --rm --no-deps planning_client
 ```
 
 Start the trajectory executor and keep it running. It stores the latest planned trajectory and
-sends it to a `follow_joint_trajectory` action when called. The action is the
-`controller_action` parameter (default
-`/scaled_joint_trajectory_controller/follow_joint_trajectory`); change it with
-`--ros-args -p controller_action:=<action>` in the service command in `compose.run.yaml`.
+sends it to the active trajectory controller when asked. It moves the robot only when started with
+`ALLOW_EXECUTION=1`:
 
 ```sh
-docker compose up -d trajectory_executor
+ALLOW_EXECUTION=1 docker compose up -d trajectory_executor
 ```
+
+See the revised_planning_client_py README for its checks.
 
 C++ revised planning client:
 ```sh
