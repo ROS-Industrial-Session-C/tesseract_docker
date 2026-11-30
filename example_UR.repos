@@ -8,7 +8,7 @@ repositories:
   planning_playground/revised_planning_client_py:
     type: git
     url: git@github.com:ISW-IPA-Collaboration/revised_planning_client_py.git
-    version: main
+    version: feature/ui-web-prototype
   planning_playground/revised_planning_client_cpp:
     type: git
     url: git@github.com:ISW-IPA-Collaboration/revised_planning_client_cpp.git
@@ -16,7 +16,7 @@ repositories:
   planning_playground/revised_planning_server:
     type: git
     url: git@github.com:ISW-IPA-Collaboration/revised_planning_server.git
-    version: yasmine_drafts
+    version: feature/ui-web-prototype
   comparison_tesseract_moveit/comparison_tesseract_moveit_ompl:
     type: git
     url: git@github.com:ISW-IPA-Collaboration/comparison_tesseract_moveit_ompl.git
@@ -32,7 +32,7 @@ repositories:
   descriptions/simple_ur_cell:
     type: git
     url: git@github.com:ISW-IPA-Collaboration/simple_ur_cell.git
-    version: main
+    version: feature/ui-baseline
   tesseract_ros2:
     type: git
     url: git@github.com:ipa-may/tesseract_ros2.git
