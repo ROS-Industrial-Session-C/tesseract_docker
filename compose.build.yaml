@@ -38,20 +38,11 @@ services:
   tesseract_ros2_moveit:
     build: *local-build
 
-  robot_rviz:
-    build: *local-build
-
   planning_server:
-    build: *local-build
-
-  revised_planning_server:
     build: *local-build
 
   planning_client:
     build: *local-build
 
   revised_planning_client_cpp:
-    build: *local-build
-
-  revised_planning_client_py:
     build: *local-build

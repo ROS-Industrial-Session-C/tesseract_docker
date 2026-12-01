@@ -4,8 +4,15 @@ Docker Compose environment for building and running the Tesseract ROS 2 playgrou
 
 ## Planning UI (web)
 
-`scripts/planning.sh start` starts the mock robot, the planning server and the web UI on
-<http://localhost:8080>. For setup and use, read
+After the images and the workspace are built, this starts the mock robot, the planning server and
+the web UI on <http://localhost:8080>:
+
+```sh
+docker compose up -d simple_ur_cell_mock revised_planning_server \
+  trajectory_conversion_service kinematics_service planning_web trajectory_executor
+```
+
+For setup and use, read
 [the UI guide](https://github.com/ISW-IPA-Collaboration/revised_planning_client_py/blob/feature/ui-web-prototype/docs/README.md)
 (in an imported workspace: `workspace/src/planning_playground/revised_planning_client_py/docs/README.md`).
 
@@ -20,7 +27,8 @@ export XAUTHORITY="${XAUTHORITY:-$HOME/.Xauthority}"
 
 `XAUTHORITY` must point to an existing X11 authorization file.
 
-Import the workspace repositories:
+Import the workspace repositories. Do this before any `docker compose` command: `compose.yaml`
+includes files from these repositories.
 
 ```sh
 vcs import workspace/src < example_UR.repos
@@ -34,6 +42,14 @@ Build the shared `tesseract_ros2_moveit:jazzy-0.35` image:
 docker compose build tesseract_ros2_moveit
 ```
 
+Build the images defined in the other repositories (SSH agent required, see their docker folders):
+
+```sh
+docker compose build revised_planning_server planning_web
+docker compose build simple_ur_cell_mock
+docker compose --profile descriptions build simple_ur_cell_descriptions
+```
+
 Build the playground workspace:
 
 ```sh
@@ -42,14 +58,16 @@ docker compose --profile tools run --rm workspace_builder
 
 ## Run
 
-Start RViz and the planning server:
+Start the mock robot, the planning server and RViz:
 
 ```sh
-docker compose up -d robot_rviz planning_server
+docker compose up -d simple_ur_cell_mock revised_planning_server robot_rviz
 ```
 
+Legacy playground server:
+
 ```sh
-docker compose up -d robot_rviz revised_planning_server
+docker compose up -d legacy_robot_rviz planning_server
 ```
 
 Start the trajectory conversion service:
@@ -58,9 +76,8 @@ Start the trajectory conversion service:
 docker compose up -d trajectory_conversion_service
 ```
 
-The Python revised planning client depends on this service. The client command
-below uses `--no-deps`, so start the conversion service separately before running
-the client.
+The Python revised planning client needs this service and the planning server. Nothing starts them
+for it, so start them first.
 
 Send a one-shot planning request:
 `--no-deps` to not start the upstream planning_server
@@ -99,29 +116,39 @@ docker compose run --rm tesseract_ros2_moveit bash
 Stop the services, or remove all project containers:
 
 ```sh
-docker compose stop robot_rviz planning_server trajectory_conversion_service trajectory_executor
+docker compose stop robot_rviz revised_planning_server trajectory_conversion_service trajectory_executor
 docker compose down
 ```
 
 ## Real robot
 
-To execute trajectories on the real robot, keep `revised_planning_server_real` running
-(I was running the UR driver on the host). It replaces `revised_planning_server`, so stop that one
-first; they use the same node names.
+The revised planning server starts no `ros2_control`. It follows `JOINT_STATE_TOPIC`
+(`/joint_states` in the server's `docker/.env`), so the same service works with the mock and the
+real robot. Start the real driver instead of the mock, never both:
 
 ```sh
-docker compose stop revised_planning_server
-docker compose up -d revised_planning_server_real
+docker compose stop simple_ur_cell_mock
+ROBOT_IP=<ip> docker compose up -d simple_ur_cell_real
+docker compose up -d --force-recreate revised_planning_server
 ```
 
-It runs with `start_control:=false` (no fake `ros2_control`; the real driver provides the
-controllers) and `joint_state_topic:=/joint_states` (the server's environment follows the
-driver's joint states, so RViz shows the real arm).
-[Update `revised_planning_server` to my branch version that has the `joint_state_topic` argument and
-rebuild the workspace, otherwise the server ignores it and keeps showing the initial pose.]
+A driver running on the host works too.
 
 ## Compose layout
 
-- `compose.yaml` merges the runtime and build models.
-- `compose.build.yaml` defines the shared Dockerfile build.
-- `compose.run.yaml` defines the runtime services and reusable configuration.
+`compose.yaml` only includes other files. Each repository keeps its service definitions in its own
+docker folder, which also works on its own.
+
+| Included file | Services |
+| --- | --- |
+| `revised_planning_server/docker/compose.yaml` | `revised_planning_server`, `trajectory_conversion_service`, `kinematics_service`, `robot_rviz` |
+| `revised_planning_client_py/docker/compose.yaml`, merged with `compose/client.workspace.yaml` | `revised_planning_client_py`, `revised_planning_client_shell`, `planning_web`, `planning_ui`, `trajectory_executor` |
+| `simple_ur_cell/docker/docker-compose.yml` | `simple_ur_cell_mock`, `simple_ur_cell_real`, `simple_ur_cell_descriptions` |
+| `compose.run.yaml`, merged with `compose.build.yaml` | `tesseract_ros2_shell`, `tesseract_ros2_moveit`, `legacy_robot_rviz`, `planning_server`, `planning_client`, `revised_planning_client_cpp`, `workspace_builder` |
+
+- Each included file reads the `.env` in its own folder. A variable exported in the shell applies
+  to all of them, so set `ROS_DOMAIN_ID` there when changing it.
+- `compose/client.workspace.yaml` mounts `workspace/` over the client image, so the client services
+  run the code built in the workspace. Started from the client's own docker folder, they run the
+  code copied into the image.
+- The server runs the code copied into its image: rebuild it after a server change.

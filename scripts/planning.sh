@@ -15,9 +15,8 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
-SERVER_COMPOSE="$ROOT/workspace/src/planning_playground/revised_planning_server/docker/compose.yaml"
-MOCK_COMPOSE="$ROOT/workspace/src/descriptions/simple_ur_cell/docker/docker-compose.yml"
-RUN_COMPOSE="$ROOT/compose.run.yaml"
+# Includes the docker folders of the planning server, the Python client and the robot.
+COMPOSE_FILE_ROOT="$ROOT/compose.yaml"
 UI_RVIZ_CONFIG="package://tesseract_planning_kinematics/config/planning_ui.rviz"
 SERVER_SERVICES=(revised_planning_server trajectory_conversion_service kinematics_service)
 
@@ -54,9 +53,7 @@ Typical: $(basename "$0") start     (after a code change in a UI: $(basename "$0
 EOF
 }
 
-server() { docker compose -f "$SERVER_COMPOSE" "$@"; }
-mock() { docker compose -f "$MOCK_COMPOSE" "$@"; }
-run() { docker compose -f "$RUN_COMPOSE" "$@"; }
+compose() { docker compose -f "$COMPOSE_FILE_ROOT" "$@"; }
 
 running() { [[ "$(docker inspect -f '{{.State.Running}}' "$1" 2>/dev/null)" == "true" ]]; }
 
@@ -66,9 +63,9 @@ start_backend() {
   elif running simple_ur_cell_real; then
     echo "The real robot driver is running: mock robot not started."
   else
-    mock up -d simple_ur_cell_mock
+    compose up -d simple_ur_cell_mock
   fi
-  server up -d "${SERVER_SERVICES[@]}"
+  compose up -d "${SERVER_SERVICES[@]}"
 }
 
 # Run a ros2 command in the planning server container.
@@ -130,7 +127,7 @@ warn_if_backend_down() {
 # --force-recreate starts the UI, or restarts it with the current code and settings.
 web() {
   warn_if_backend_down
-  run up -d --no-deps --force-recreate planning_web
+  compose up -d --no-deps --force-recreate planning_web
   echo "planning_web: http://localhost:${WEB_PORT:-8080} (about 15 s until the 3D scene is drawn)"
   # A running executor is left as it is: a motion may be going on.
   if ! running tesseract_trajectory_executor; then executor; fi
@@ -142,12 +139,12 @@ ui() {
     exit 1
   fi
   warn_if_backend_down
-  RVIZ_CONFIG_FILE="$UI_RVIZ_CONFIG" server up -d --no-deps robot_rviz
-  run up -d --no-deps --force-recreate planning_ui
+  RVIZ_CONFIG_FILE="$UI_RVIZ_CONFIG" compose up -d --no-deps robot_rviz
+  compose up -d --no-deps --force-recreate planning_ui
 }
 
 executor() {
-  run up -d --no-deps --force-recreate trajectory_executor
+  compose up -d --no-deps --force-recreate trajectory_executor
   case "${ALLOW_EXECUTION:-}" in
     1 | true | yes) echo "Trajectory executor: EXECUTION ENABLED. It moves the robot when asked." ;;
     *) echo "Trajectory executor: execution disabled. To enable: ALLOW_EXECUTION=1 $(basename "$0") executor" ;;
@@ -156,9 +153,9 @@ executor() {
 
 stop() {
   case "${1:-}" in
-    web) run rm -sf planning_web ;;
-    ui) run rm -sf planning_ui; server rm -sf robot_rviz ;;
-    executor) run rm -sf trajectory_executor ;;
+    web) compose rm -sf planning_web ;;
+    ui) compose rm -sf planning_ui robot_rviz ;;
+    executor) compose rm -sf trajectory_executor ;;
     *) usage; exit 1 ;;
   esac
 }
@@ -186,9 +183,9 @@ logs() {
 }
 
 down() {
-  run rm -sf planning_web planning_ui trajectory_executor
-  server rm -sf robot_rviz "${SERVER_SERVICES[@]}"
-  mock rm -sf simple_ur_cell_mock
+  compose rm -sf planning_web planning_ui trajectory_executor
+  compose rm -sf robot_rviz "${SERVER_SERVICES[@]}"
+  compose rm -sf simple_ur_cell_mock
 }
 
 case "${1:-}" in

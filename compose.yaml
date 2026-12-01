@@ -1,4 +1,21 @@
+# Everything that can be started from tesseract_docker. Each repository defines its own services in
+# its docker folder, and each of those files also works on its own. Import the repositories first
+# (vcs import workspace/src < example_UR.repos): Compose fails when an included file is missing.
+#
+# An included file reads the .env of its own folder; variables exported in the shell win.
 include:
+  # Planning server, trajectory conversion service, kinematics service and RViz.
+  - path: workspace/src/planning_playground/revised_planning_server/docker/compose.yaml
+
+  # Python client, planning UIs and trajectory executor, running the workspace code.
+  - path:
+      - workspace/src/planning_playground/revised_planning_client_py/docker/compose.yaml
+      - compose/client.workspace.yaml
+
+  # UR5e cell: mock hardware, real robot driver, descriptions image.
+  - path: workspace/src/descriptions/simple_ur_cell/docker/docker-compose.yml
+
+  # Services owned by this repository: dev shells, legacy playground, C++ client, workspace build.
   - path:
       - compose.run.yaml
       - compose.build.yaml

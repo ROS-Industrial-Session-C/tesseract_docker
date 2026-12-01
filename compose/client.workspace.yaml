@@ -1,0 +1,19 @@
+# Development override of revised_planning_client_py/docker/compose.yaml, merged by
+# ../compose.yaml: mount the colcon workspace over the client image, so the client built there
+# (symlink install) runs. After a Python change, restarting the container is enough.
+#
+# Compose resolves relative paths here against the folder of the first file in the include,
+# revised_planning_client_py/docker, so ../../../.. is tesseract_docker/workspace.
+x-workspace: &workspace
+  environment:
+    WORKSPACE_SETUP: /workspace/tesseract_playground_ws/install/local_setup.bash
+  working_dir: /workspace/tesseract_playground_ws
+  volumes:
+    - ../../../..:/workspace/tesseract_playground_ws
+
+services:
+  revised_planning_client_py: *workspace
+  revised_planning_client_shell: *workspace
+  planning_web: *workspace
+  planning_ui: *workspace
+  trajectory_executor: *workspace

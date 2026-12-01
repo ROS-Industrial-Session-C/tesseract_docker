@@ -1,3 +1,6 @@
+# Services owned by tesseract_docker. The revised planning server, its Python client and the robot
+# are defined in the docker folders of their repositories; compose.yaml includes them all.
+
 x-common-environment: &common-environment
   ROS_LOG_DIR: /tmp
   RMW_IMPLEMENTATION: "${RMW_IMPLEMENTATION:-rmw_fastrtps_cpp}"
@@ -62,7 +65,7 @@ x-local-headless-service: &local-headless-service
 
 services:
   # Upstream Tesseract image for an interactive shell.
-  tesseract_ros2:
+  tesseract_ros2_shell:
     <<: [*runtime-base, *interactive]
     image: ghcr.io/tesseract-robotics/tesseract_ros2:jazzy-0.35
     environment: *gui-environment
@@ -76,21 +79,6 @@ services:
     <<: [*local-gui-service, *interactive]
     container_name: tesseract_ros2_moveit
     hostname: tesseract_ros2_moveit
-
-  robot_rviz:
-    <<: *local-gui-service
-    container_name: tesseract_robot_rviz
-    hostname: tesseract_robot_rviz
-    ipc: host
-    devices:
-      - /dev/dri:/dev/dri
-    group_add:
-      - "44"   # video
-      - "992"  # render
-    command:
-      - bash
-      - -lc
-      - source /home/tesseract/.bashrc && exec ros2 launch revised_planning_server robot_rviz.launch.py
 
   legacy_robot_rviz:
     <<: *local-gui-service
@@ -116,57 +104,6 @@ services:
       - -lc
       - source /home/tesseract/.bashrc && exec ros2 launch tesseract_ros2_planning_playground planning_server.launch.py publish_environment:=true send_request:=false
 
-  revised_planning_server:
-    <<: *local-headless-service
-    container_name: tesseract_revised_planning_server
-    hostname: tesseract_revised_planning_server
-    command:
-      - bash
-      - -lc
-      - source /home/tesseract/.bashrc && exec ros2 launch revised_planning_server planning_server.launch.py publish_environment:=true
-
-  revised_planning_server_real:
-    <<: *local-headless-service
-    container_name: tesseract_revised_planning_server_real
-    hostname: tesseract_revised_planning_server_real
-    command:
-      - bash
-      - -lc
-      - source /home/tesseract/.bashrc && exec ros2 launch revised_planning_server planning_server.launch.py publish_environment:=true start_control:=false joint_state_topic:=/joint_states
-
-  trajectory_conversion_service:
-    <<: *local-headless-service
-    container_name: tesseract_trajectory_conversion_service
-    hostname: tesseract_trajectory_conversion_service
-    command:
-      - bash
-      - -lc
-      - source /home/tesseract/.bashrc && exec ros2 run tesseract_planning_conversions instruction_conversion_service
-
-  # Holds the last planned trajectory; run it with
-  # ros2 service call /trajectory_executor/execute std_srvs/srv/Trigger
-  # The robot (joints, controller action) is robots/$ROBOT.yaml of revised_planning_client_py:
-  # ROBOT=dual_fr3_left docker compose up -d trajectory_executor (default ur5e).
-  # It runs the planning_web image, which adds ur_dashboard_msgs for the UR status checks.
-  # It moves the robot only when started with ALLOW_EXECUTION=1:
-  #   ALLOW_EXECUTION=1 docker compose -f compose.run.yaml up -d --no-deps trajectory_executor
-  trajectory_executor:
-    <<: *local-headless-service
-    image: tesseract_planning_web:jazzy-0.35
-    build:
-      context: .
-      dockerfile: planning_web.Dockerfile
-    container_name: tesseract_trajectory_executor
-    hostname: tesseract_trajectory_executor
-    # On stop the executor cancels its motion first. ros2 launch as the first process of a container
-    # does not act on SIGTERM; on SIGINT it passes the interrupt on.
-    stop_signal: SIGINT
-    stop_grace_period: 15s
-    command:
-      - bash
-      - -lc
-      - source /home/tesseract/.bashrc && exec ros2 launch revised_planning_client_py trajectory_executor.launch.py robot:=${ROBOT:-ur5e} allow_execution:=${ALLOW_EXECUTION:-false}
-
   planning_client:
     <<: *local-headless-service
     hostname: tesseract_planning_client
@@ -181,83 +118,7 @@ services:
   revised_planning_client_cpp:
     <<: *local-headless-service
     hostname: tesseract_revised_planning_client_cpp
-    depends_on:
-      - robot_rviz
-      - revised_planning_server
     command:
       - bash
       - -lc
       - source /home/tesseract/.bashrc && exec ros2 launch revised_planning_client_cpp revised_planning_client.launch.py
-
-  revised_planning_client_py:
-    <<: *local-headless-service
-    hostname: tesseract_revised_planning_client_py
-    depends_on:
-      - robot_rviz
-      - revised_planning_server
-      - trajectory_conversion_service
-    command:
-      - bash
-      - -lc
-      - source /home/tesseract/.bashrc && exec ros2 launch revised_planning_client_py revised_planning_client.launch.py
-
-  # Planning UI window (revised_planning_client_py planning_ui). Needs the planning server, the
-  # conversion service and kinematics_service of revised_planning_server/docker/compose.yaml, and
-  # RViz with package://tesseract_planning_kinematics/config/planning_ui.rviz for the markers.
-  #   docker compose -f compose.run.yaml up -d --no-deps planning_ui
-  # PROGRAM=three_waypoints loads a program at start.
-  planning_ui:
-    <<: *local-gui-service
-    container_name: tesseract_planning_ui
-    hostname: tesseract_planning_ui
-    ipc: host
-    environment:
-      <<: *gui-environment
-      PROGRAM: ${PROGRAM:-}
-    command:
-      - bash
-      - -lc
-      - source /home/tesseract/.bashrc && exec ros2 launch revised_planning_client_py planning_ui.launch.py $${PROGRAM:+program:=$${PROGRAM}}
-
-  # Planning UI in the browser (revised_planning_client_py planning_web, option B), on
-  # http://localhost:${WEB_PORT:-8080}. Needs the planning server, the conversion service and
-  # kinematics_service of revised_planning_server/docker/compose.yaml; no RViz. The descriptions image
-  # is mounted where the planning server has it, for the mesh files.
-  #   docker compose -f compose.run.yaml up -d --build --no-deps planning_web
-  planning_web:
-    <<: *local-headless-service
-    image: tesseract_planning_web:jazzy-0.35
-    build:
-      context: .
-      dockerfile: planning_web.Dockerfile
-    container_name: tesseract_planning_web
-    hostname: tesseract_planning_web
-    environment:
-      <<: *common-environment
-      WEB_PORT: ${WEB_PORT:-8080}
-    volumes:
-      - *volume-bashrc
-      - *volume-bash-history
-      - *volume-workspace
-      - *volume-workspace-src
-      - type: image
-        source: ${ROBOT_DESCRIPTIONS_IMAGE:-simple_ur_cell_descriptions:jazzy}
-        target: /opt/robot_descriptions
-        image:
-          subpath: opt/robot_descriptions
-    command:
-      - bash
-      - -lc
-      - source /home/tesseract/.bashrc && exec ros2 launch revised_planning_client_py planning_web.launch.py port:=$${WEB_PORT}
-
-  # Idle shell host for testing the clients by hand; it starts nothing and has no depends_on, so it
-  # never pulls in the old tesseract_* servers. Start it and enter it with
-  #   docker compose up -d revised_planning_client_shell
-  #   docker exec -it tesseract_revised_planning_client_shell bash
-  # It opens in /workspace/tesseract_playground_ws (the workspace, working_dir) with
-  # install/setup.bash sourced (home/.bashrc, also for non-login shells via BASH_ENV).
-  revised_planning_client_shell:
-    <<: *local-headless-service
-    container_name: tesseract_revised_planning_client_shell
-    hostname: tesseract_revised_planning_client_shell
-    command: ["sleep", "infinity"]
