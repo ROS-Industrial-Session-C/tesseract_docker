@@ -1,38 +1,32 @@
 repositories:
   tesseract_planning_interfaces:
     type: git
-    url: git@github.com:ISW-IPA-Collaboration/tesseract_planning_interfaces.git
-  tesseract_ros2_planning_playground:
-    type: git
-    url: git@github.com:ISW-IPA-Collaboration/tesseract_ros2_planning_playground.git
+    url: git@github.com:ROS-Industrial-Session-C/tesseract_planning_interfaces.git
+    version: ros2
   planning_playground/revised_planning_client_py:
     type: git
-    url: git@github.com:ISW-IPA-Collaboration/revised_planning_client_py.git
-    version: main
+    url: git@github.com:ROS-Industrial-Session-C/revised_planning_client_py.git
+    version: ros2
   planning_playground/revised_planning_client_cpp:
     type: git
-    url: git@github.com:ISW-IPA-Collaboration/revised_planning_client_cpp.git
-    version: main
+    url: git@github.com:ROS-Industrial-Session-C/revised_planning_client_cpp.git
+    version: ros2
   planning_playground/revised_planning_server:
     type: git
-    url: git@github.com:ISW-IPA-Collaboration/revised_planning_server.git
-    version: yasmine_drafts
-  comparison_tesseract_moveit/comparison_tesseract_moveit_ompl:
-    type: git
-    url: git@github.com:ISW-IPA-Collaboration/comparison_tesseract_moveit_ompl.git
-    version: main
+    url: git@github.com:ROS-Industrial-Session-C/revised_planning_server.git
+    version: ros2
   descriptions/example_table_description:
     type: git
-    url: git@github.com:ISW-IPA-Collaboration/example_table_description.git
-    version: main
+    url: git@github.com:ROS-Industrial-Session-Robots/example_table_description.git
+    version: ros2
   descriptions/schunk_gripper_description:
     type: git
-    url: git@github.com:ISW-IPA-Collaboration/schunk_gripper_description.git
-    version: main
+    url: git@github.com:ROS-Industrial-Session-Robots/schunk_gripper_description.git
+    version: ros2
   descriptions/simple_ur_cell:
     type: git
-    url: git@github.com:ISW-IPA-Collaboration/simple_ur_cell.git
-    version: main
+    url: git@github.com:ROS-Industrial-Session-Robots/simple_ur_cell.git
+    version: ros2
   tesseract_ros2:
     type: git
     url: git@github.com:ipa-may/tesseract_ros2.git

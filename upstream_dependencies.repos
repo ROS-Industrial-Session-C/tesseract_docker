@@ -1,16 +1,16 @@
 repositories:
     descriptions/example_table_description:
         type: git
-        url: git@github.com:ISW-IPA-Collaboration/example_table_description.git
-        version: main
+        url: git@github.com:ROS-Industrial-Session-Robots/example_table_description.git
+        version: ros2
     descriptions/schunk_gripper_description:
         type: git
-        url: git@github.com:ISW-IPA-Collaboration/schunk_gripper_description.git
-        version: main
+        url: git@github.com:ROS-Industrial-Session-Robots/schunk_gripper_description.git
+        version: ros2
     descriptions/simple_ur_cell:
         type: git
-        url: git@github.com:ISW-IPA-Collaboration/simple_ur_cell.git
-        version: main
+        url: git@github.com:ROS-Industrial-Session-Robots/simple_ur_cell.git
+        version: ros2
 
 
     
