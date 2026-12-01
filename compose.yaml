@@ -1,4 +1,8 @@
+# The included files of the other repositories exist only after
+#   vcs import workspace/src < example_UR.repos
 include:
+  # Python clients: their own image and compose file (revised_planning_client_py/docker).
+  - path: workspace/src/planning_playground/revised_planning_client_py/docker/compose.yaml
   - path:
       - compose.run.yaml
       - compose.build.yaml

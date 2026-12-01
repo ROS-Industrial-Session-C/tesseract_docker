@@ -27,6 +27,12 @@ Build the shared `tesseract_ros2_moveit:jazzy-0.35` image:
 docker compose build tesseract_ros2_moveit
 ```
 
+Build the Python client image (`revised_planning_client_py/docker`, cloned over SSH):
+
+```sh
+docker compose build revised_planning_client_py
+```
+
 Build the playground workspace:
 
 ```sh
@@ -57,9 +63,13 @@ docker compose run --rm --no-deps revised_planning_client_cpp
 ```
 
 Python revised planning client (`trajectory_output` selects `legacy` or
-`tesseract` Workbench messages):
+`tesseract` Workbench messages). It runs in its own image, with the checkout in
+`workspace/src/planning_playground/revised_planning_client_py` mounted; other clients
+are given as a command (see its README):
 ```sh
 docker compose run --rm --no-deps revised_planning_client_py
+docker compose run --rm --no-deps revised_planning_client_py \
+  ros2 launch revised_planning_client_py modify_scene_client.launch.py scene:=collision_scene
 ```
 
 Open a temporary interactive shell:
@@ -77,6 +87,7 @@ docker compose down
 
 ## Compose layout
 
-- `compose.yaml` merges the runtime and build models.
+- `compose.yaml` merges the runtime and build models, and includes
+  `revised_planning_client_py/docker/compose.yaml` from the workspace.
 - `compose.build.yaml` defines the shared Dockerfile build.
 - `compose.run.yaml` defines the runtime services and reusable configuration.

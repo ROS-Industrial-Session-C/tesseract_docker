@@ -46,6 +46,3 @@ services:
 
   revised_planning_client_cpp:
     build: *local-build
-
-  revised_planning_client_py:
-    build: *local-build
